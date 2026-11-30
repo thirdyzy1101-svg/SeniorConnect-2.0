@@ -32,7 +32,7 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
 }
 
 export async function fetchBundleManifest(): Promise<BundleFileEntry[]> {
-  const res = await fetch('/github-bundle.json');
+  const res = await fetch('./github-bundle.json');
   if (!res.ok) {
     throw new Error('GitHub project bundle manifest is not available.');
   }
@@ -56,9 +56,9 @@ export async function downloadGitHubZip(): Promise<number> {
 
 async function fetchEmbeddedModel(lang: 'asl' | 'fsl') {
   const [modelJsonRes, weightsRes, labelsRes] = await Promise.all([
-    fetch(`/models/${lang}/model.json`),
-    fetch(`/models/${lang}/weights.bin`),
-    fetch(`/models/${lang}/labels.json`),
+    fetch(`./models/${lang}/model.json`),
+    fetch(`./models/${lang}/weights.bin`),
+    fetch(`./models/${lang}/labels.json`),
   ]);
   if (!modelJsonRes.ok || !weightsRes.ok || !labelsRes.ok) {
     throw new Error(`Could not package ${lang.toUpperCase()} model files.`);
@@ -69,24 +69,20 @@ async function fetchEmbeddedModel(lang: 'asl' | 'fsl') {
   return { modelJson, weightsB64, labels };
 }
 
-export async function downloadStandaloneHtml(): Promise<void> {
-  const [asl, fsl] = await Promise.all([
-    fetchEmbeddedModel('asl'),
-    fetchEmbeddedModel('fsl'),
-  ]);
+export function buildStandaloneHtmlString(embedded: {
+  ASL: { modelJson: unknown; weightsB64: string; labels: unknown };
+  FSL: { modelJson: unknown; weightsB64: string; labels: unknown };
+}): string {
+  const embeddedModelsJson = JSON.stringify(embedded).replace(/<\//g, '<\\/');
 
-  const embeddedModelsJson = JSON.stringify({ ASL: asl, FSL: fsl }).replace(
-    /<\//g,
-    '<\\/'
-  );
-
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#125B4F">
 <title>SeniorConnect 2.0 — Standalone (ASL + FSL Trained Models)</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"><\/script>
 <style>
 :root{--g:#125b4f;--g2:#1d7667;--mint:#edf4f0;--bg:#f6f9f7;--ink:#142621;--muted:#556b64;--line:#d7e4dd;--red:#b91c1c}
 *{box-sizing:border-box}
@@ -121,8 +117,11 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid #c7d9d0;bord
 .info{flex:1;min-width:140px}
 .item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f8fbf8;margin-bottom:8px}
 .item.done b{text-decoration:line-through;color:#7d8c86}
+.signGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+.signCard{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fafdfb;text-align:left}
+.signCard:hover{background:var(--mint)}
 .contrast{--bg:#0d1513;--ink:#f8fafc;--muted:#cbd5e1;--line:#2a3f38;--mint:#1e2e29}
-.contrast .panel,.contrast input,.contrast textarea,.contrast select,.contrast .item,.contrast .transcript{background:#15211d;color:#f8fafc}
+.contrast .panel,.contrast input,.contrast textarea,.contrast select,.contrast .item,.contrast .transcript,.contrast .signCard{background:#15211d;color:#f8fafc}
 .contrast .hero{background:#1b2c26}
 .hidden{display:none!important}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
@@ -213,9 +212,10 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid #c7d9d0;bord
         </div>
       </div>
     </div>
+    <div id="signGuide" class="signGrid"></div>
   </section>
 </main>
-<script id="embedded-sign-models" type="application/json">${embeddedModelsJson}</script>
+<script id="embedded-sign-models" type="application/json">${embeddedModelsJson}<\/script>
 <script type="module">
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sc_'+k))??d}catch{return d}};
@@ -229,40 +229,61 @@ $('gAdd').onclick=()=>{if(!$('gName').value.trim())return;items.push({id:Date.no
 renderContacts();renderItems();
 $('contrastBtn').onclick=()=>document.body.classList.toggle('contrast');
 $('textBtn').onclick=()=>{document.body.style.fontSize=document.body.style.fontSize?'':'21px'};
-$('permBtn').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});s.getTracks().forEach(t=>t.stop());$('camStatus').textContent='Camera and microphone allowed.';$('voiceStatus').textContent='Microphone allowed.'}catch(e){$('camStatus').textContent='Permission error: '+e.message}};
+$('permBtn').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});s.getTracks().forEach(t=>t.stop());$('camStatus').textContent='Camera and microphone allowed.';$('camStatus').className='status ok';$('voiceStatus').textContent='Microphone allowed.';$('voiceStatus').className='status ok'}catch(e){$('camStatus').textContent='Permission error: '+e.message;$('camStatus').className='status warn'}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-$('listen').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());if(!SR){$('voiceStatus').textContent='Microphone allowed, but speech-to-text needs Chrome, Edge, or Safari.';return}rec=new SR();rec.lang='en-PH';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript+' ';$('voiceText').value=txt.trim()};rec.start();$('voiceStatus').textContent='Listening...'}catch(e){$('voiceStatus').textContent='Microphone error: '+e.message}};
+$('listen').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());if(!SR){$('voiceStatus').textContent='Microphone allowed, but speech-to-text needs Chrome, Edge, or Safari.';return}rec=new SR();rec.lang='en-PH';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript+' ';$('voiceText').value=txt.trim()};rec.start();$('voiceStatus').textContent='Listening...';$('voiceStatus').className='status ok'}catch(e){$('voiceStatus').textContent='Microphone error: '+e.message;$('voiceStatus').className='status warn'}};
 $('stopListen').onclick=()=>rec?.stop();
 $('voiceAdd').onclick=()=>{if(!$('voiceText').value.trim())return;items.push({id:Date.now(),name:$('voiceText').value.trim(),qty:1,price:0,done:false});put('items',items);$('voiceText').value='';renderItems()};
 
 const embedded=JSON.parse($('embedded-sign-models').textContent);
-let tfReady=false,currentModel=null,currentLabels=[],tracker=null,stream=null,raf=0,lastLabel='',stable=0,lastAppend=0;
+let currentModel=null,currentLabels=[],tracker=null,stream=null,raf=0,lastLabel='',stable=0,lastAppend=0;
 const b64ToBuf=b=>{const bin=atob(b);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return arr.buffer};
+async function ensureTf(){
+  if(window.tf)return window.tf;
+  const mod=await import('https://esm.sh/@tensorflow/tfjs@4.22.0');
+  window.tf=mod;
+  return mod;
+}
 async function loadEmbedded(lang){
-  if(!tfReady){await import('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');tfReady=true}
-  if(currentModel){currentModel.dispose();currentModel=null}
-  const bundle=embedded[lang];
-  const wBuf=b64ToBuf(bundle.weightsB64);
-  currentModel=await window.tf.loadLayersModel(window.tf.io.fromMemory({
-    modelTopology:bundle.modelJson.modelTopology,
-    weightSpecs:bundle.modelJson.weightsManifest[0].weights,
-    weightData:wBuf
-  }));
-  currentLabels=bundle.labels.labels;
-  $('modelStatus').textContent='Trained '+lang+' model active ('+currentLabels.length+' signs).';
+  try{
+    const tf=await ensureTf();
+    if(currentModel){currentModel.dispose();currentModel=null}
+    const bundle=embedded[lang];
+    const wBuf=b64ToBuf(bundle.weightsB64);
+    currentModel=await tf.loadLayersModel(tf.io.fromMemory({
+      modelTopology:bundle.modelJson.modelTopology,
+      weightSpecs:bundle.modelJson.weightsManifest[0].weights,
+      weightData:wBuf
+    }));
+    currentLabels=bundle.labels.labels;
+    $('modelStatus').textContent='Trained '+lang+' model active ('+currentLabels.length+' signs).';
+    $('modelStatus').className='status ok';
+    const guide=$('signGuide');guide.innerHTML='';
+    (bundle.labels.signs||[]).forEach(s=>{const card=document.createElement('div');card.className='signCard';card.innerHTML='<b></b><br><small style="color:var(--muted)"></small>';card.querySelector('b').textContent=s.label;card.querySelector('small').textContent=s.description;guide.append(card)});
+  }catch(e){
+    $('modelStatus').textContent='Model load error: '+e.message;
+    $('modelStatus').className='status warn';
+  }
 }
 loadEmbedded('FSL');
 $('lang').onchange=e=>loadEmbedded(e.target.value);
 const norm=(pts,aspect)=>{const w=pts[0];const c=pts.map(p=>[(p.x-w.x)*aspect,p.y-w.y,(p.z||0)-(w.z||0)]);const m=c[9];const s=Math.max(Math.hypot(m[0],m[1],m[2]),1e-4);return c.flatMap(([x,y,z])=>[x/s,y/s,z/s])};
 const draw=(ctx,pts,W,H)=>{ctx.strokeStyle='#34d399';ctx.fillStyle='#fbbf24';ctx.lineWidth=3;[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(pts[a].x*W,pts[a].y*H);ctx.lineTo(pts[b].x*W,pts[b].y*H);ctx.stroke()});pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,7);ctx.fill()})};
-$('startCam').onclick=async()=>{try{if(!tracker){const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');const f=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');tracker=await v.HandLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2})}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('video').srcObject=stream;await $('video').play();$('placeholder').classList.add('hidden');$('camStatus').textContent='Camera active. Show your hand clearly.';const loop=async()=>{if(!stream)return;const v=$('video'),c=$('canvas'),ctx=c.getContext('2d');if(v.readyState>=2){c.width=v.videoWidth;c.height=v.videoHeight;ctx.clearRect(0,0,c.width,c.height);const r=tracker.detectForVideo(v,performance.now());const h=r.landmarks||[];h.forEach(pt=>draw(ctx,pt,c.width,c.height));if(h[0]&&currentModel){const t=window.tf.tensor2d([norm(h[0],c.width/Math.max(1,c.height))]);const p=currentModel.predict(t);const d=await p.data();t.dispose();p.dispose();let mx=-1,ix=0;d.forEach((val,idx)=>{if(val>mx){mx=val;ix=idx}});const lbl=currentLabels[ix]||'Sign';$('result').textContent=lbl+' · '+Math.round(mx*100)+'%';if(mx>.72&&lbl===lastLabel)stable++;else{lastLabel=lbl;stable=1}if(stable>=5&&Date.now()-lastAppend>1700){const old=$('transcript').textContent==='Recognized signs appear here.'?'':$('transcript').textContent;$('transcript').textContent=old?(old+' · '+lbl):lbl;lastAppend=Date.now()}}}raf=requestAnimationFrame(loop)};loop()}catch(e){$('camStatus').textContent='Camera error: '+e.message}};
-$('stopCam').onclick=()=>{cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('placeholder').classList.remove('hidden');$('camStatus').textContent='Camera is off.'};
+$('startCam').onclick=async()=>{try{if(!tracker){const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');const f=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');tracker=await v.HandLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2})}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('video').srcObject=stream;await $('video').play();$('placeholder').classList.add('hidden');$('camStatus').textContent='Camera active. Show your hand clearly.';$('camStatus').className='status ok';const loop=async()=>{if(!stream)return;const v=$('video'),c=$('canvas'),ctx=c.getContext('2d');if(v.readyState>=2){c.width=v.videoWidth;c.height=v.videoHeight;ctx.clearRect(0,0,c.width,c.height);const r=tracker.detectForVideo(v,performance.now());const h=r.landmarks||[];h.forEach(pt=>draw(ctx,pt,c.width,c.height));if(h[0]&&currentModel&&window.tf){const t=window.tf.tensor2d([norm(h[0],c.width/Math.max(1,c.height))]);const p=currentModel.predict(t);const d=await p.data();t.dispose();p.dispose();let mx=-1,ix=0;d.forEach((val,idx)=>{if(val>mx){mx=val;ix=idx}});const lbl=currentLabels[ix]||'Sign';$('result').textContent=lbl+' · '+Math.round(mx*100)+'%';if(mx>.72&&lbl===lastLabel)stable++;else{lastLabel=lbl;stable=1}if(stable>=5&&Date.now()-lastAppend>1700){const old=$('transcript').textContent==='Recognized signs appear here.'?'':$('transcript').textContent;$('transcript').textContent=old?(old+' · '+lbl):lbl;lastAppend=Date.now()}}}raf=requestAnimationFrame(loop)};loop()}catch(e){$('camStatus').textContent='Camera error: '+e.message;$('camStatus').className='status warn'}};
+$('stopCam').onclick=()=>{cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('placeholder').classList.remove('hidden');$('camStatus').textContent='Camera is off.';$('camStatus').className='status'};
 $('speakSign').onclick=()=>{'speechSynthesis'in window&&window.speechSynthesis.speak(new SpeechSynthesisUtterance($('transcript').textContent))};
 $('clearSign').onclick=()=>{$('transcript').textContent='Recognized signs appear here.';$('result').textContent='Waiting for hand...'};
-</script>
+<\/script>
 </body>
 </html>`;
+}
 
+export async function downloadStandaloneHtml(): Promise<void> {
+  const [asl, fsl] = await Promise.all([
+    fetchEmbeddedModel('asl'),
+    fetchEmbeddedModel('fsl'),
+  ]);
+  const html = buildStandaloneHtmlString({ ASL: asl, FSL: fsl });
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   triggerBlobDownload(blob, 'SeniorConnect-2.0.html');
 }

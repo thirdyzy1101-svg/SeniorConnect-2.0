@@ -18,7 +18,7 @@ export async function getHandLandmarker(): Promise<HandLandmarker> {
   landmarkerPromise = (async () => {
     let vision;
     try {
-      vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
+      vision = await FilesetResolver.forVisionTasks('./mediapipe/wasm');
     } catch {
       vision = await FilesetResolver.forVisionTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
@@ -34,10 +34,10 @@ export async function getHandLandmarker(): Promise<HandLandmarker> {
     };
 
     try {
-      landmarkerInstance = await tryCreate('/mediapipe/hand_landmarker.task', 'GPU');
+      landmarkerInstance = await tryCreate('./mediapipe/hand_landmarker.task', 'GPU');
     } catch {
       try {
-        landmarkerInstance = await tryCreate('/mediapipe/hand_landmarker.task', 'CPU');
+        landmarkerInstance = await tryCreate('./mediapipe/hand_landmarker.task', 'CPU');
       } catch {
         landmarkerInstance = await tryCreate(
           'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
@@ -58,7 +58,7 @@ export interface LoadedSignModel {
 }
 
 export async function loadBundledSignModel(language: SignLanguage): Promise<LoadedSignModel> {
-  const dir = language === 'ASL' ? '/models/asl' : '/models/fsl';
+  const dir = language === 'ASL' ? './models/asl' : './models/fsl';
   const [model, metaRes] = await Promise.all([
     tf.loadLayersModel(`${dir}/model.json`),
     fetch(`${dir}/labels.json`),

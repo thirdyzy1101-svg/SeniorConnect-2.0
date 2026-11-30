@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, FileCode2, FolderGit2, CheckCircle2 } from 'lucide-react';
+import { Download, FileCode2, FolderGit2, CheckCircle2, Info } from 'lucide-react';
 import {
   downloadGitHubZip,
   downloadStandaloneHtml,
@@ -67,7 +67,7 @@ export const ExportGithubPanel: React.FC<ExportGithubPanelProps> = ({ onNotify }
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 space-y-4">
           <p className="text-base leading-relaxed text-[#2F443E] dark:text-slate-300">
-            Download the complete SeniorConnect 2.0 codebase—including the React + TypeScript app, trained ASL &amp; FSL TensorFlow.js models (<code className="font-mono text-sm">model.json</code> + <code className="font-mono text-sm">weights.bin</code>), model training script, and <code className="font-mono text-sm">README.md</code>—in a single ZIP archive ready to upload to GitHub.
+            Choose either the full GitHub repository ZIP (includes a <code className="font-mono text-sm">.github/workflows/deploy.yml</code> auto-builder for GitHub Pages) or the single standalone HTML file that runs directly without a build step.
           </p>
 
           <div className="flex flex-wrap gap-3">
@@ -96,19 +96,17 @@ export const ExportGithubPanel: React.FC<ExportGithubPanelProps> = ({ onNotify }
             </button>
           </div>
 
-          <div className="rounded-xl bg-[#F7FAF8] dark:bg-[#0D1513] border border-[#D7E4DD] dark:border-[#2A3F38] p-4">
-            <h3 className="text-sm font-bold text-[#142621] dark:text-slate-100">
-              How to upload to GitHub
-            </h3>
-            <ol className="mt-2 list-decimal pl-5 space-y-1.5 text-sm text-[#455A54] dark:text-slate-300">
+          <div className="rounded-xl bg-[#F7FAF8] dark:bg-[#0D1513] border border-[#D7E4DD] dark:border-[#2A3F38] p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#142621] dark:text-slate-100">
+              <Info className="h-4 w-4 text-[#125B4F] dark:text-emerald-400 shrink-0" />
+              <span>How to open it live on GitHub</span>
+            </div>
+            <ol className="list-decimal pl-5 space-y-1.5 text-sm text-[#455A54] dark:text-slate-300">
               <li>
-                Click <strong>Download GitHub Repository (.zip)</strong> and extract the folder on your computer.
+                <strong>Full React App (.zip):</strong> Unzip the folder, upload all files (including <code className="font-mono text-xs">.github</code>) to your GitHub repo, then go to <strong>Settings → Pages → Source: GitHub Actions</strong>. GitHub builds and opens your live HTTPS link automatically.
               </li>
               <li>
-                On GitHub, create a new repository and choose <strong>Add file → Upload files</strong> (or run <code className="font-mono text-xs">git init &amp;&amp; git add . &amp;&amp; git commit -m &quot;Initial commit&quot;</code>).
-              </li>
-              <li>
-                Deploy with <code className="font-mono text-xs">npm install &amp;&amp; npm run build</code> on Vercel, Netlify, or GitHub Pages—HTTPS enables camera and microphone prompts automatically.
+                <strong>Zero-Build Single File (Standalone HTML):</strong> Download <code className="font-mono text-xs">SeniorConnect-2.0.html</code>, rename it to <code className="font-mono text-xs">index.html</code>, upload it to GitHub, and set <strong>Settings → Pages → Deploy from branch (main)</strong>—or double-click it locally.
               </li>
             </ol>
           </div>
@@ -119,7 +117,7 @@ export const ExportGithubPanel: React.FC<ExportGithubPanelProps> = ({ onNotify }
             <Download className="h-4 w-4 text-[#125B4F] dark:text-emerald-400" aria-hidden="true" />
             <span>Included in ZIP package</span>
           </div>
-          <ul className="mt-3 max-h-[220px] overflow-y-auto space-y-1.5 pr-1 font-mono text-xs text-[#455A54] dark:text-slate-300">
+          <ul className="mt-3 max-h-[240px] overflow-y-auto space-y-1.5 pr-1 font-mono text-xs text-[#455A54] dark:text-slate-300">
             {fileList.length > 0 ? (
               fileList.map((file) => (
                 <li key={file} className="flex items-center gap-2 truncate">
