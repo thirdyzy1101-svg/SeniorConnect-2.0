@@ -1,0 +1,71 @@
+{
+  "language": "FSL",
+  "inputFormat": "63 normalized hand landmarks (wrist-centered, middle-MCP scaled)",
+  "labels": [
+    "Kumusta (Hello)",
+    "Salamat (Thank You)",
+    "Oo (Yes)",
+    "Hindi (No)",
+    "Mahal Kita (I Love You)",
+    "Tulong (Help)",
+    "Tubig (Water)",
+    "Pakiusap (Please)",
+    "Ayos (Okay)",
+    "Isa / Turo (One / Point)",
+    "Tawag (Call)",
+    "Dalawa / Kapayapaan (Two / Peace)"
+  ],
+  "signs": [
+    {
+      "label": "Kumusta (Hello)",
+      "description": "Open 5-hand greeting with all fingers comfortably spread."
+    },
+    {
+      "label": "Salamat (Thank You)",
+      "description": "Flat palm with four fingers straight together and thumb tucked."
+    },
+    {
+      "label": "Oo (Yes)",
+      "description": "Closed S-fist handshape representing an affirmative nod."
+    },
+    {
+      "label": "Hindi (No)",
+      "description": "Index and middle fingers closed against the thumb tip."
+    },
+    {
+      "label": "Mahal Kita (I Love You)",
+      "description": "Thumb, index, and pinky extended upward."
+    },
+    {
+      "label": "Tulong (Help)",
+      "description": "Thumbs-up posture requesting assistance."
+    },
+    {
+      "label": "Tubig (Water)",
+      "description": "Three fingers extended (W-hand) with pinky and thumb folded."
+    },
+    {
+      "label": "Pakiusap (Please)",
+      "description": "Flat hand with fingers together and thumb extended slightly."
+    },
+    {
+      "label": "Ayos (Okay)",
+      "description": "Thumb and index ring with middle, ring, and pinky extended."
+    },
+    {
+      "label": "Isa / Turo (One / Point)",
+      "description": "Index finger extended upward with remaining fingers closed."
+    },
+    {
+      "label": "Tawag (Call)",
+      "description": "Y-hand phone gesture with thumb and pinky extended."
+    },
+    {
+      "label": "Dalawa / Kapayapaan (Two / Peace)",
+      "description": "Index and middle fingers raised in a V shape."
+    }
+  ],
+  "validationAccuracy": 1,
+  "validationLoss": 0.0008,
+  "trainedAt": "2026-11-30T12:58:41.549Z"
+}

@@ -1,0 +1,71 @@
+{
+  "language": "ASL",
+  "inputFormat": "63 normalized hand landmarks (wrist-centered, middle-MCP scaled)",
+  "labels": [
+    "Hello",
+    "Thank You",
+    "Yes",
+    "No",
+    "I Love You",
+    "Help",
+    "Please",
+    "Water",
+    "Peace / Two",
+    "Okay",
+    "One / Point",
+    "Call Me"
+  ],
+  "signs": [
+    {
+      "label": "Hello",
+      "description": "Open hand with all five fingers extended and spread gently."
+    },
+    {
+      "label": "Thank You",
+      "description": "Flat B-hand with four fingers together and thumb resting alongside."
+    },
+    {
+      "label": "Yes",
+      "description": "Closed S-fist with thumb resting across the curled fingers."
+    },
+    {
+      "label": "No",
+      "description": "Index and middle fingers bent forward to meet the thumb tip."
+    },
+    {
+      "label": "I Love You",
+      "description": "Thumb, index, and pinky extended; middle and ring fingers curled."
+    },
+    {
+      "label": "Help",
+      "description": "Thumbs-up A-hand with thumb pointing straight upward."
+    },
+    {
+      "label": "Please",
+      "description": "Flat open palm with fingers straight together and thumb angled out."
+    },
+    {
+      "label": "Water",
+      "description": "W-hand with index, middle, and ring fingers up and pinky curled."
+    },
+    {
+      "label": "Peace / Two",
+      "description": "V-hand with index and middle fingers raised in a V shape."
+    },
+    {
+      "label": "Okay",
+      "description": "Thumb and index tips forming a circle while three fingers stay up."
+    },
+    {
+      "label": "One / Point",
+      "description": "Index finger pointing straight up with other fingers curled."
+    },
+    {
+      "label": "Call Me",
+      "description": "Y-hand with thumb and pinky extended outward."
+    }
+  ],
+  "validationAccuracy": 0.996,
+  "validationLoss": 0.0071,
+  "trainedAt": "2026-11-30T12:57:51.779Z"
+}

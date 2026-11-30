@@ -1,0 +1,6 @@
+{
+  "name": "SeniorConnect 2.0",
+  "description": "Accessible senior care companion with one-tap family contacts, voice grocery assistant, ASL and FSL trained sign-language camera recognition, and GitHub-ready project download.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
